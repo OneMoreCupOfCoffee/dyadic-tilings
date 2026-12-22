@@ -1,0 +1,207 @@
+def Projection.Covers :
+  forall {A P : Type 0}, (A → P → Sort 0) → (P → Sort 0) → Finset A → Sort 0 :=
+  fun {A P : Type 0} (hits : A → P → Sort 0) (S : P → Sort 0) (T : Finset A) =>
+  And (forall (a : A), Membership.mem T a → (forall (p : P), hits a p → S p))
+    (forall (p : P), S p → ExistsUnique (fun (a : A) => And (Membership.mem T a) (hits a p)))
+
+def Projection.Determines :
+  forall {n : Nat} {I J : Type 0}, (J → I) → (Projection.Box I n → Sort 0) → Sort 0 :=
+  fun {n : Nat} {I J : Type 0} (f : J → I) (B : Projection.Box I n → Sort 0) =>
+  forall (a b : Projection.Box I n),
+  B a → B b → (forall (j : J), Eq (Projection.Box.k a (f j)) (Projection.Box.k b (f j))) →
+  (forall (i : I),
+  Eq (Projection.Box.k a i) (Projection.Box.k b i))
+
+def Projection.inside :
+  forall {n : Nat} {I : Type 0}, Projection.Box I n → Projection.Point I n → Sort 0 :=
+  fun {n : Nat} {I : Type 0} (a : Projection.Box I n) (p : Projection.Point I n) =>
+  forall (i : I) (j : Fin n),
+  LT.lt (Fin.val j) (Projection.Box.k a i) → Eq (Projection.Box.word a i j) (p i j)
+
+def Projection.order :
+  forall {n : Nat} {I : Type 0} [inst._@.Projection.3638836085._hygCtx._hyg.9 : Fintype I],
+  Projection.Box I n → Nat :=
+  fun {n : Nat} {I : Type 0} [inst._@.Projection.3638836085._hygCtx._hyg.9 : Fintype I]
+    (a : Projection.Box I n) =>
+  Finset.sum Finset.univ (fun (i : I) => Projection.Box.k a i)
+
+def Projection.distance :
+  forall {n : Nat} {I : Type 0} [inst._@.Projection.3223753279._hygCtx._hyg.9 : Fintype I],
+  Projection.Word n → Projection.Point I n → Nat :=
+  fun {n : Nat} {I : Type 0} [inst._@.Projection.3223753279._hygCtx._hyg.9 : Fintype I]
+    (s : Projection.Word n) (p : Projection.Point I n) =>
+  Finset.sum Finset.univ
+    (fun (i : I) =>
+    Finset.sum Finset.univ (fun (j : Fin n) => ite (Eq (p i j) (s j)) (OfNat.ofNat 0) (OfNat.ofNat 1)))
+
+def Projection.bits :
+  forall {n : Nat} {I J : Type 0} [inst._@.Projection.624029281._hygCtx._hyg.12 : Fintype J],
+  (J → I) → Projection.Word n → Projection.Box I n → Nat :=
+  fun {n : Nat} {I J : Type 0} [inst._@.Projection.624029281._hygCtx._hyg.12 : Fintype J] (f : J → I)
+    (s : Projection.Word n) (a : Projection.Box I n) =>
+  Finset.sum Finset.univ (fun (j : J) => HAdd.hAdd (Projection.num s a (f j)) (OfNat.ofNat 1))
+
+def Projection.num :
+  forall {n : Nat} {I : Type 0}, Projection.Word n → Projection.Box I n → I → Nat :=
+  fun {n : Nat} {I : Type 0} (s : Projection.Word n) (a : Projection.Box I n) (i : I) =>
+  Projection.run (Projection.Box.word a i) s (Projection.Box.k a i)
+
+def Projection.run :
+  forall {n : Nat}, Projection.Word n → Projection.Word n → Nat → Nat :=
+  fun {n : Nat} (w s : Projection.Word n) (x._@.Projection.1192950892._hygCtx._hyg.18 : Nat) =>
+  Nat.brecOn x._@.Projection.1192950892._hygCtx._hyg.18 (Projection.run._f w s)
+
+theorem Projection.labels :
+  forall {A J : Type 0} [inst._@.Projection.1979802569._hygCtx._hyg.5 : Fintype J] {n : Nat}
+    (L : A → J → Fin (HAdd.hAdd n (OfNat.ofNat 1))) (U : Finset A),
+  Set.InjOn L (SetLike.coe U) → LE.le
+    (Finset.sum U
+      (fun (a : A) =>
+      Projection.coin
+        (Finset.sum Finset.univ (fun (j : J) => HAdd.hAdd (Fin.val (L a j)) (OfNat.ofNat 1)))))
+    (OfNat.ofNat 1) :=
+  _
+
+theorem Projection.kraft :
+  forall {A P : Type 0} [inst._@.Projection.2195474424._hygCtx._hyg.4 : Fintype P]
+    (hits : A → P → Sort 0) (B : A → Sort 0),
+  (forall (a : A), B a → Exists (fun (x : P) => hits a x)) → (forall (rank : P → Nat)
+    (cost : A → Nat),
+  (forall (p : P) (U : Finset A),
+    (forall (a : A),
+      Membership.mem U a → And (B a)
+        (And (hits a p) (forall (x : P), hits a x → LE.le (rank p) (rank x)))) →
+    LE.le (Finset.sum U (fun (a : A) => Projection.coin (cost a))) (OfNat.ofNat 1)) →
+  (forall (m : Nat) (S : P → Sort 0) (F : Finset (Finset A)),
+  (forall (T : Finset A),
+    Membership.mem F T → And (Eq (Finset.card T) m)
+      (And (Projection.Covers hits S T) (forall (a : A), Membership.mem T a → B a))) →
+  LE.le (Finset.sum F (fun (T : Finset A) => Projection.coin (Finset.sum T (fun (a : A) => cost a))))
+    (OfNat.ofNat 1))) :=
+  _
+
+theorem Projection.meanRun :
+  forall {n : Nat} (w : Projection.Word n) (k : Nat),
+  LE.le k n → LE.le (Finset.sum Finset.univ (fun (s : Projection.Word n) => Projection.run w s k))
+    (Fintype.card (Projection.Word n)) :=
+  _
+
+theorem Projection.packing :
+  forall {n : Nat} {I J : Type 0} [inst._@.Projection.2300111607._hygCtx._hyg.9 : Fintype I]
+    [inst._@.Projection.2300111607._hygCtx._hyg.12 : Fintype J] (f : J → I)
+    (B : Projection.Box I n → Sort 0),
+  Projection.Determines f B → (forall (s : Projection.Word n) (m : Nat)
+    (S : Projection.Point I n → Sort 0) (F : Finset (Finset (Projection.Box I n))),
+  (forall (T : Finset (Projection.Box I n)),
+    Membership.mem F T → And (Eq (Finset.card T) m)
+      (And (Projection.Covers Projection.inside S T)
+        (forall (a : Projection.Box I n), Membership.mem T a → B a))) →
+  LE.le
+    (Finset.sum F
+      (fun (T : Finset (Projection.Box I n)) =>
+      Projection.coin (Finset.sum T (fun (a : Projection.Box I n) => Projection.bits f s a))))
+    (OfNat.ofNat 1)) :=
+  _
+
+theorem Projection.average :
+  forall {n : Nat} {I J : Type 0} [inst._@.Projection.4238685439._hygCtx._hyg.12 : Fintype J]
+    (f : J → I) (T : Finset (Projection.Box I n)),
+  LE.le
+    (Finset.sum Finset.univ
+      (fun (s : Projection.Word n) =>
+      Finset.sum T (fun (a : Projection.Box I n) => Projection.bits f s a)))
+    (HMul.hMul (Fintype.card (Projection.Word n))
+      (HMul.hMul (HMul.hMul (OfNat.ofNat 2) (Fintype.card J)) (Finset.card T))) :=
+  _
+
+theorem Projection.count :
+  forall {n : Nat} {I J : Type 0} [inst._@.Projection.2383784525._hygCtx._hyg.9 : Fintype I]
+    [inst._@.Projection.2383784525._hygCtx._hyg.12 : Fintype J] (f : J → I)
+    (B : Projection.Box I n → Sort 0),
+  Projection.Determines f B → (forall (m : Nat) (S : Projection.Point I n → Sort 0)
+    (F : Finset (Finset (Projection.Box I n))),
+  (forall (T : Finset (Projection.Box I n)),
+    Membership.mem F T → And (Eq (Finset.card T) m)
+      (And (Projection.Covers Projection.inside S T)
+        (forall (a : Projection.Box I n), Membership.mem T a → B a))) →
+  LE.le (Finset.card F) (HPow.hPow (OfNat.ofNat 4) (HMul.hMul (Fintype.card J) m))) :=
+  _
+
+theorem Projection.fixedVolume :
+  forall {n : Nat} {I : Type 0} [inst._@.Projection.1530957673._hygCtx._hyg.9 : Fintype I],
+  I → (forall (m : Nat) (S : Projection.Point I n → Sort 0)
+    (F : Finset (Finset (Projection.Box I n))),
+  (forall (T : Finset (Projection.Box I n)),
+    Membership.mem F T → And (Eq (Finset.card T) m)
+      (And (Projection.Covers Projection.inside S T)
+        (forall (a : Projection.Box I n), Membership.mem T a → Eq (Projection.order a) n))) →
+  LE.le (Finset.card F)
+    (HPow.hPow (OfNat.ofNat 4) (HMul.hMul (HSub.hSub (Fintype.card I) (OfNat.ofNat 1)) m))) :=
+  _
+
+theorem Projection.scarce :
+  forall {n : Nat} {I : Type 0} [inst._@.Projection.468458315._hygCtx._hyg.9 : Fintype I] {K : Type 0}
+    [inst._@.Projection.468458315._hygCtx._hyg.16 : Field K]
+    [inst._@.Projection.468458315._hygCtx._hyg.19 : LinearOrder K]
+    [inst._@.Projection.468458315._hygCtx._hyg.22 : IsStrictOrderedRing K] {«Ω» : Type 0},
+  I → (forall (S : Projection.Point I n → Sort 0) (F : Finset (Finset (Projection.Box I n))),
+  (forall (T : Finset (Projection.Box I n)),
+    Membership.mem F T → And (Eq (Finset.card T) (HPow.hPow (OfNat.ofNat 2) n))
+      (And (Projection.Covers Projection.inside S T)
+        (forall (a : Projection.Box I n), Membership.mem T a → Eq (Projection.order a) n))) →
+  (forall (p : K),
+  LE.le (OfNat.ofNat 0) p → (forall (win : Finset «Ω») (wt : «Ω» → K),
+  (forall (x : «Ω»), LE.le (OfNat.ofNat 0) (wt x)) → (forall (event :
+      Finset (Projection.Box I n) → Finset «Ω»),
+  (forall (x : «Ω»),
+    Membership.mem win x → Exists
+      (fun (T : Finset (Projection.Box I n)) =>
+      And (Membership.mem F T) (Membership.mem (event T) x))) →
+  (forall (T : Finset (Projection.Box I n)),
+    Membership.mem F T → LE.le (Finset.sum (event T) (fun (x : «Ω») => wt x))
+      (HPow.hPow p (HPow.hPow (OfNat.ofNat 2) n))) →
+  LE.le (Finset.sum win (fun (x : «Ω») => wt x))
+    (HPow.hPow (HMul.hMul (HPow.hPow (OfNat.ofNat 4) (HSub.hSub (Fintype.card I) (OfNat.ofNat 1))) p)
+      (HPow.hPow (OfNat.ofNat 2) n)))))) :=
+  _
+
+theorem Projection.disappears :
+  forall {I : Type 0} [inst._@.Projection.3068958516._hygCtx._hyg.9 : Fintype I] {K : Type 0}
+    [inst._@.Projection.3068958516._hygCtx._hyg.16 : Field K]
+    [inst._@.Projection.3068958516._hygCtx._hyg.19 : LinearOrder K]
+    [inst._@.Projection.3068958516._hygCtx._hyg.22 : IsStrictOrderedRing K] {«Ω» : Type 0}
+    [inst._@.Projection.3068958516._hygCtx._hyg.26 : Archimedean K],
+  I → (forall (p : K),
+  LE.le (OfNat.ofNat 0) p → LT.lt
+      (HMul.hMul (HPow.hPow (OfNat.ofNat 4) (HSub.hSub (Fintype.card I) (OfNat.ofNat 1))) p)
+      (OfNat.ofNat 1) →
+  (forall (ε : K),
+  LT.lt (OfNat.ofNat 0) ε → Exists
+    (fun (N : Nat) =>
+    forall (n : Nat),
+    GE.ge n N → (forall (S : Projection.Point I n → Sort 0)
+      (F : Finset (Finset (Projection.Box I n))),
+    (forall (T : Finset (Projection.Box I n)),
+      Membership.mem F T → And (Eq (Finset.card T) (HPow.hPow (OfNat.ofNat 2) n))
+        (And (Projection.Covers Projection.inside S T)
+          (forall (a : Projection.Box I n), Membership.mem T a → Eq (Projection.order a) n))) →
+    (forall (win : Finset «Ω») (wt : «Ω» → K),
+    (forall (x : «Ω»), LE.le (OfNat.ofNat 0) (wt x)) → (forall (event :
+        Finset (Projection.Box I n) → Finset «Ω»),
+    (forall (x : «Ω»),
+      Membership.mem win x → Exists
+        (fun (T : Finset (Projection.Box I n)) =>
+        And (Membership.mem F T) (Membership.mem (event T) x))) →
+    (forall (T : Finset (Projection.Box I n)),
+      Membership.mem F T → LE.le (Finset.sum (event T) (fun (x : «Ω») => wt x))
+        (HPow.hPow p (HPow.hPow (OfNat.ofNat 2) n))) →
+    LT.lt (Finset.sum win (fun (x : «Ω») => wt x)) ε)))))) :=
+  _
+
+axiom propext {a b : Sort 0} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Sort 0} {a b : α} :
+  r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+

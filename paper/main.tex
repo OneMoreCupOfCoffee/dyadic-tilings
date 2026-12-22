@@ -1,0 +1,117 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,top=0.97in,bottom=0.94in,left=1in,right=1in,headheight=14pt,headsep=14pt,footskip=29pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,xcolor,booktabs}
+\definecolor{ink}{HTML}{102E50}
+\definecolor{accent}{HTML}{175379}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,pdfauthor={Nicholas Beauchamp},pdftitle={Counting dyadic tilings without a separating cut}]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=10000\widowpenalty=10000\displaywidowpenalty=10000\raggedbottom
+\makeatletter
+\def\ps@dossier{\def\@oddhead{\sffamily\footnotesize\color{ink}\textbf{BEAUCHAMP}\ \ / \ \ DYADIC TILINGS\hfill PREPRINT\ \ \textbar\ \ 22 DEC 2026}%
+\def\@oddfoot{\sffamily\footnotesize\color{ink}Combinatorics and probability\hfill \thepage}%
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\renewcommand\section{\@startsection{section}{1}{\z@}{-2.3ex plus -0.4ex minus -0.2ex}{0.7ex}{\normalfont\large\bfseries\color{ink}}}
+\makeatother
+\pagestyle{dossier}
+\newcommand{\heading}[1]{{\color{ink}\LARGE\bfseries #1\par}\vspace{2pt}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\lab}[1]{{\sffamily\bfseries\color{accent}#1}}
+\begin{document}
+\heading{Counting dyadic tilings without a separating cut}
+{\large Nicholas Beauchamp}\hfill {\sffamily\small 22 December 2026}\par
+{\small\href{https://orcid.org/0009-0003-4940-3863}{ORCID 0009-0003-4940-3863}}\par\smallskip
+
+\textbf{Abstract.}
+Let $A_{n,d}$ count tilings of the unit cube by dyadic boxes of volume $2^{-n}$. We prove that for each fixed $d\geq 2$ the $2^n$-th roots of $A_{n,d}$ increase to a finite limit strictly below $\binom{2d-1}{d-1}$. We rank elementary cells using random binary reference words. The least uncovered cell determines most of the information needed to identify its covering box, even in tilings with no separating cut. A union bound gives a strictly positive critical probability in every fixed dimension for independent tile availability. The proof addresses the divergence question of Janson, Randall and Spencer and the positivity question of Angel, Holroyd, Kozma, Wästlund and Winkler.
+
+\section{Two consequences of one count}
+A dyadic interval of depth $k$ is a half-open interval of length $2^{-k}$ whose left endpoint is an integer multiple of that length. An order-$n$ box in $[0,1)^d$ is a product of such intervals with depths summing to $n$. Each disjoint exact tiling by these boxes contains $N=2^n$ members. Let $T_{n,d}(p)$ be the probability that at least one such tiling exists when each box is available independently with probability $p$.
+
+\lab{Theorem.} For every fixed $d\ge 2$ there is a constant $B_d$, given in Section~4, such that for all $n\ge 0$ and $0\le p\le 1$,
+\[
+ A_{n,d}\le B_d^N,\qquad T_{n,d}(p)\le (pB_d)^N,\qquad
+ B_d < \binom{2d-1}{d-1}.
+\]
+Stacking two rescaled tilings in opposite halves gives $A_{n+1,d}\ge A_{n,d}^2$. Thus $A_{n,d}^{1/N}$ increases weakly to a finite limit $\lambda_d\le B_d$. This answers the divergence part of Problem~1.3 of Janson, Randall and Spencer~\cite{JRS}. The exact higher-dimensional growth constants and full asymptotics remain open.
+
+Define $p_c(d)=\inf\{p:T_{n,d}(p)\to1\text{ as }n\to\infty\}$. Below $1/B_d$ the probability tends to zero. Thus $p_c(d)\ge 1/B_d>0$, answering question~(ii) of Angel et al.~\cite{AHKWW} for $d\ge4$. Their planar upper bound applies by extrusion. Convergence of the transition location in dimension three, their question~(iii), remains a separate problem.
+
+\section{A weighted count on a finite set}
+Order a finite ground set and give each allowed nonempty part $B$ a weight $w(B)\ge0$. Suppose the weights of all parts with a given least point sum to at most one. For any target subset $S$ and any family $\mathcal T$ of partitions of $S$ into allowed parts,
+\[
+ \sum_{T\in\mathcal T}\prod_{B\in T} w(B)\le1.
+\]
+\textit{Proof.} The empty partition has weight one. Otherwise group partitions by the part containing the least point of $S$. Removing that part $B$ leaves distinct partitions within its group on $S\setminus B$. By induction the group has weight at most $w(B)$. Sum over $B$.\hfill$\square$
+
+\newpage
+\heading{The information in a minimum point}
+\section{Recovering a box from its minimum}
+Represent elementary cells of side $2^{-n}$ by $d$ binary words of length $n$. A box fixes a prefix of length $k_i$ on axis $i$. This finite representation preserves disjointness and exact coverage because all boundaries lie on the elementary grid.
+
+Choose an independent uniform $n$-bit word $s_i$ for each axis. Rank cells by total Hamming distance to the reference words, breaking ties by a fixed order. Each box $B$ has a unique minimum $x$. Its fixed digits are prescribed and every free digit matches the corresponding reference digit, since changing a mismatch would strictly decrease the distance.
+
+Given $x$ and the references, let $b_i$ be the last position of disagreement on axis $i$, numbering from one and using zero when there is none. For a box with minimum $x$, the remaining unknowns are
+\[
+ r_i=k_i-b_i\ge0,\qquad \sum_{i=1}^d r_i=R(x)=n-\sum_{i=1}^d b_i.
+\]
+Each $r_i$ counts consecutive matches at the end of the fixed prefix. These integers recover the depths, and then the prefixes read from $x$ determine the box. Let $C_d(t)=\binom{t+d-1}{d-1}$ count weak compositions. At most $C_d(R(x))$ boxes have minimum $x$ if $R(x)\ge0$, and none otherwise. Hence we can give each box weight $1/C_d(R(x))$ in Section~2.
+
+\lab{Example.} Take $n=4$, references $(0101,1010,0001)$ and minimum $(1101,1110,0001)$. The last disagreements are $(1,2,0)$. One unit of depth remains. The possible depths are $(2,2,0)$, $(1,3,0)$ and $(1,2,1)$. In each case the minimum gives the required prefixes.
+
+\section{Averaging the description of a fixed tiling}
+Fix a box before sampling the references. Its residuals are independent across axes. For $1\le t\le k_i$, the probability that $r_i\ge t$ is $2^{-t}$. Thus the residuals have the joint law of $\min(G_i,k_i)$, where the $G_i$ are independent with $\Pr(G_i=j)=2^{-j-1}$ for integers $j\ge0$. Put $Z=\sum_i G_i$. Then
+\[
+ \Pr(Z=t)=C_d(t)2^{-t-d},\qquad
+ \log B_d:=\E\log C_d(Z).
+\]
+The expected negative log weight of each box is at most $\log B_d$. For a fixed tiling its expected total cost is therefore at most $N\log B_d$. No independence between boxes is needed. Convexity of the exponential gives
+\[
+ \E\prod_{B\in T}w(B)\ \ge\
+ \exp\!\left(\E\sum_{B\in T}\log w(B)\right)\ \ge\ B_d^{-N}.
+\]
+Average the inequality of Section~2 and sum over all tilings to obtain $A_{n,d}\le B_d^N$.
+
+For real $u\ge0$ extend $\log C_d(u)$ by $\sum_{j=1}^{d-1}\log(1+u/j)$. This increasing strictly concave function grows at most linearly. Since $\E Z=d$ and $Z$ is nonconstant, strict Jensen gives $B_d<C_d(d)$. Each tiling is available with probability $p^N$, so a union bound proves the assertion for $T_{n,d}(p)$.\hfill$\square$
+
+\newpage
+\heading{Bounds and verification}
+\section{An integer code and its formal scope}
+A simpler proof uses one common uniform reference word on every axis. Omit the last axis since the volume fixes its depth from the others. At the minimum point, encode each of the first $d-1$ residuals by that many ones followed by a zero. Each field has weight $2^{-r_i-1}$. Those weights sum to one over $r_i\ge0$, and the tuple identifies the box. The expected length of each field is at most two by the tail calculation in Section~4. Averaging the products as before gives
+\[
+ A_{n,d}\le 4^{(d-1)N},\qquad T_{n,d}(p)\le(4^{d-1}p)^N.
+\]
+The companion Lean development checks this integer-code count for the finite binary model and the vanishing mass bound given the per-tiling probability estimates. The grid correspondence, volume, stacking and the stronger independent-word bound are written arguments.
+
+\section{Numerical checks}
+The columns give upper bounds on the exponential growth constant $\lambda_d$.
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Dimension & Integer code & Concavity alone & Independent words\\
+\midrule
+2 & 4 & 3 & $<2.443$\\
+3 & 16 & 10 & $<7.384$\\
+4 & 64 & 35 & $<24.504$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For these dimensions truncate the sum for $\log B_d$ at $t=79$. Use $\log C_d(t)\le t+d$ for the tail. The ratio of successive majorants $C_d(t)(t+d)2^{-t-d}$ is at most $3/4$ for $t\ge80$, so four times the first omitted majorant suffices. The companion script encloses logarithms by rational series bounds.
+
+In three dimensions $p_c(3)\ge 1/B_3>1/7.384>0.1354$, improving the $1/8$ bound in \cite[Section 2]{AHKWW}. The planar case illustrates the slack in the count. Writing $a_n=A_{n,2}$, the middle-cut recurrence~\cite{JRS} gives $a_0=1$, $a_1=2$ and $a_n=2a_{n-1}^2-a_{n-2}^4$ for $n\ge2$. Thus $a_n^{1/2^n}\le\lambda_2\le(2a_n)^{1/2^n}$ by iteration. At $n=16$ these bounds give $\lambda_2\approx1.845$.
+
+{\small
+\begin{thebibliography}{2}
+\bibitem{JRS}
+S.~Janson, D.~Randall and J.~Spencer.
+\href{https://randall.math.gatech.edu/r-rsady.pdf\#page=3}{Random dyadic tilings of the unit square}.
+\emph{Random Structures \& Algorithms} \textbf{21} (2002), 225--251.
+\bibitem{AHKWW}
+O.~Angel, A.~E.~Holroyd, G.~Kozma, J.~W\"astlund and P.~Winkler.
+\href{https://arxiv.org/pdf/1107.2636\#page=21}{The phase transition for dyadic tilings}.
+\emph{Transactions of the American Mathematical Society} \textbf{366} (2014), 1029--1046.
+\end{thebibliography}
+\lab{Research and verification disclosure.} Nicholas Beauchamp directed the investigation. OpenAI Codex developed the arguments, exposition, code and formalization. Anthropic Claude reviewed the counting proofs and reported independent numerical checks. No human mathematical verification or priority determination is claimed.
+}
+\end{document}

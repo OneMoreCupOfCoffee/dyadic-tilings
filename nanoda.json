@@ -1,0 +1,40 @@
+{
+  "export_file_path": "proof.ndjson",
+  "nat_extension": true,
+  "string_extension": true,
+  "num_threads": 4,
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "pp_declars": [
+    "Projection.Covers",
+    "Projection.Determines",
+    "Projection.inside",
+    "Projection.order",
+    "Projection.distance",
+    "Projection.bits",
+    "Projection.num",
+    "Projection.run",
+    "Projection.labels",
+    "Projection.kraft",
+    "Projection.meanRun",
+    "Projection.packing",
+    "Projection.average",
+    "Projection.count",
+    "Projection.fixedVolume",
+    "Projection.scarce",
+    "Projection.disappears"
+  ],
+  "pp_options": {
+    "proofs": false,
+    "width": 106
+  },
+  "pp_output_path": "readback.txt",
+  "pp_to_stdout": false,
+  "print_success_message": true,
+  "stack_size_bytes": 67108864,
+  "unpermitted_axiom_hard_error": true,
+  "use_stdin": false
+}

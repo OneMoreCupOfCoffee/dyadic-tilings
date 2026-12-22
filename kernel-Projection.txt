@@ -1,0 +1,14 @@
+Lean (version 4.34.0, x86_64-w64-windows-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+5ed2965256430c3649e86755f9576b54eca72435
+Projection 98e20c3baffe866debf0fa4df5c84fdc8801fcc264595b0257b6c428469ef9b1
+'Projection.labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.kraft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.meanRun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.average' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.fixedVolume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.scarce' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.disappears' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Projection
+PASS 9 theorems in Projection
